@@ -396,6 +396,11 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
 .sma-sw button.on{color:var(--blue);border-color:var(--blue)}
 .sma-dot{width:6px;height:6px;border-radius:50%;background:var(--bdr)}
 .sma-dot.on{background:var(--green)}
+
+/* Algos tab: SR / STRADDLE NF / STRADDLE BN switch */
+.algo-sw{display:flex;gap:6px;margin-bottom:12px}
+.algo-sw button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:9px 0;color:var(--dim);font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.algo-sw button.on{color:var(--blue);border-color:var(--blue)}
 </style>
 </head>
 <body>
@@ -406,7 +411,7 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
   <div>
     <div class="h-title">◈ NIFTY TRADER</div>
     <div style="font-size:9px;color:var(--dim);letter-spacing:.06em;margin-top:2px;display:flex;align-items:center;gap:8px">
-      <span>v8.4 · 16-Dec-2026</span>
+      <span>v8.5 · 16-Dec-2026</span>
       <span id="hard-refresh-btn" onclick="hardRefreshApp()"
         title="Hard refresh — reload latest version from GitHub. Keeps your token and settings."
         style="cursor:pointer;color:var(--blue);font-size:13px;line-height:1;padding:2px 3px;
@@ -527,7 +532,13 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
   <!-- ┌─────────────────────────────────────────────┐
        │  AUTO1 — SR STRATEGY SUITE                  │
        └─────────────────────────────────────────────┘ -->
-  <div class="tab" id="t-auto1">
+  <div class="tab" id="t-algo">
+    <div class="algo-sw">
+      <button id="algo-sw-sr" class="on" onclick="algoShow('sr')" title="SR strategy suite"><span class="sma-dot" id="algo-dot-sr"></span>SR</button>
+      <button id="algo-sw-nf" onclick="algoShow('nf')" title="NIFTY straddle"><span class="sma-dot" id="algo-dot-nf"></span>STRADDLE NF</button>
+      <button id="algo-sw-bn" onclick="algoShow('bn')" title="BANKNIFTY straddle"><span class="sma-dot" id="algo-dot-bn"></span>STRADDLE BN</button>
+    </div>
+    <div id="algo-pane-sr">
 
     <!-- Header row -->
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -677,6 +688,311 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
     </div>
 
   </div>
+
+  <div id="algo-pane-nf" style="display:none">
+    <div style="color:#ffffff;font-size:16px;font-weight:bold;padding:12px">⚡ STRADDLE ENGINE</div>
+    <!-- Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div style="font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#aabbcc">
+          Straddle Engine
+        </div>
+        <div style="font-size:11px;color:#aabbcc;margin-top:2px" id="str-subtitle">
+          Vol surge detector · buys CE+PE · manual each day, turns off BankNifty + SMA + SR
+        </div>
+      </div>
+      <!-- Master ON/OFF -->
+      <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer">
+        <input type="checkbox" id="str-master-toggle" onchange="strMasterToggle(this.checked)"
+          style="opacity:0;width:0;height:0">
+        <span id="str-toggle-track" style="position:absolute;top:0;left:0;right:0;bottom:0;
+          background:#0f1923;border:1px solid #2a3f55;border-radius:24px;transition:.3s">
+          <span style="position:absolute;height:18px;width:18px;left:3px;bottom:3px;
+            background:var(--dim);border-radius:50%;transition:.3s" id="str-toggle-knob"></span>
+        </span>
+      </label>
+    </div>
+
+    <!-- Status bar -->
+    <div id="str-status-bar" style="background:#1a2535;border:1px solid #2a3f55;
+         border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:11px">
+      <div style="color:#aabbcc">Toggle ON to activate straddle engine</div>
+    </div>
+
+    <!-- Params -->
+    <div style="background:#1a2535;border:1px solid #2a3f55;border-radius:8px;
+         padding:10px 12px;margin-bottom:10px">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+           color:#aabbcc;margin-bottom:8px">Parameters</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px"
+           oninput="strMarkParamsDirty()" onchange="strMarkParamsDirty()">
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">TP (spot pts)</div>
+          <input id="str-tp" type="number" value="8" min="3" max="20" step="0.5"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">SL (spot pts)</div>
+          <input id="str-sl" type="number" value="4" min="1" max="10" step="0.5"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Vol threshold (×avg)</div>
+          <input id="str-vol" type="number" value="1" min="0.5" max="5" step="0.5"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Lots (manual fallback)</div>
+          <input id="str-lots" type="number" value="6" min="1" max="50" step="1"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Trend filter (index pts)</div>
+          <input id="str-trend-pts" type="number" value="10" min="0" max="100" step="1"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">...vs open N min ago</div>
+          <input id="str-trend-offset" type="number" value="2" min="1" max="30" step="1"
+            oninput="updateTrendExample()"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div id="str-trend-example" style="grid-column:1/-1;font-size:10px;color:#79c0ff;margin-top:-4px"></div>
+        <div style="grid-column:1/-1;font-size:10px;color:#aabbcc;margin-top:-2px">
+          Only signals when spot has ALSO moved this many points vs N minutes ago. Set points to 0 to disable.
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Exit hard cutoff (min after signal)</div>
+          <input id="str-exit-offset" type="number" value="4" min="2" max="30" step="1"
+            oninput="updateExitExample()"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div style="display:flex;align-items:flex-end;font-size:10px;color:#aabbcc;padding-bottom:6px">
+          Entry is always signal+1min. This sets how much longer to hold before force-closing.
+        </div>
+        <div id="str-exit-example" style="grid-column:1/-1;font-size:10px;color:#79c0ff;margin-top:-4px"></div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Deploy % of balance</div>
+          <input id="str-deploy" type="number" value="95" min="50" max="99" step="5"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Floor premium (₹/share)</div>
+          <input id="str-floor" type="number" value="50" min="0" max="500" step="10"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div style="grid-column:1/-1">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:#e0eaf5">
+            <input type="checkbox" id="str-autolots" checked
+              style="width:16px;height:16px;accent-color:#00d478">
+            <span>Auto-calculate lots from balance</span>
+            <span style="color:#aabbcc;font-size:10px">(like SR system)</span>
+          </label>
+        </div>
+      </div>
+      <button onclick="strUpdateDefaults()" style="width:100%;margin-top:10px;padding:9px;
+        background:rgba(30,144,255,.12);border:1px solid rgba(30,144,255,.35);color:#79c0ff;
+        border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">
+        ↺ Update Defaults — use these values every day from now on
+      </button>
+      <div id="str-defaults-status" style="font-size:10px;color:#aabbcc;margin-top:6px;text-align:center"></div>
+    </div>
+
+    <!-- Live position -->
+    <div id="str-position" style="display:none;background:rgba(245,166,35,.08);
+         border:1px solid rgba(245,166,35,.3);border-radius:8px;
+         padding:10px 12px;margin-bottom:10px">
+      <div style="font-size:10px;font-weight:700;color:#f5a623;margin-bottom:6px">
+        ⚡ LIVE STRADDLE POSITION
+      </div>
+      <div id="str-pos-detail" style="font-size:11px;color:#e0eaf5;line-height:1.8"></div>
+      <button onclick="strManualExit()" style="margin-top:8px;width:100%;
+        background:rgba(248,81,73,.15);border:1px solid rgba(248,81,73,.4);
+        color:#f85149;padding:7px;border-radius:6px;font-size:12px;
+        font-weight:600;cursor:pointer">⛔ Manual Exit Both Legs</button>
+    </div>
+
+    <!-- Today's trades -->
+    <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+         color:#aabbcc;margin-bottom:6px" id="str-trades-header">TODAY'S TRADES</div>
+    <div id="str-trades" style="margin-bottom:10px">
+      <div style="color:#aabbcc;font-size:11px;text-align:center;padding:16px">
+        No trades yet today
+      </div>
+    </div>
+
+    <!-- Log -->
+    <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+         color:#aabbcc;margin-bottom:4px">ENGINE LOG</div>
+    <div id="str-log" style="background:#1a2535;border:1px solid #2a3f55;
+         border-radius:6px;padding:8px;font-size:10px;
+         font-family:monospace;color:#aabbcc;line-height:1.6">
+      Waiting for activation...
+    </div>
+
+  </div>
+
+  <div id="algo-pane-bn" style="display:none">
+    <div style="color:#ffffff;font-size:16px;font-weight:bold;padding:12px">⚡ BANKNIFTY STRADDLE ENGINE</div>
+    <!-- Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div style="font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#aabbcc">
+          Straddle Engine — BankNifty
+        </div>
+        <div style="font-size:11px;color:#aabbcc;margin-top:2px" id="str-bn-subtitle">
+          Vol surge detector · buys CE+PE · lot 30, monthly expiry · manual each day, turns off NIFTY + SMA + SR
+        </div>
+      </div>
+      <!-- Master ON/OFF -->
+      <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer">
+        <input type="checkbox" id="str-bn-master-toggle" onchange="strBnMasterToggle(this.checked)"
+          style="opacity:0;width:0;height:0">
+        <span id="str-bn-toggle-track" style="position:absolute;top:0;left:0;right:0;bottom:0;
+          background:#0f1923;border:1px solid #2a3f55;border-radius:24px;transition:.3s">
+          <span style="position:absolute;height:18px;width:18px;left:3px;bottom:3px;
+            background:var(--dim);border-radius:50%;transition:.3s" id="str-bn-toggle-knob"></span>
+        </span>
+      </label>
+    </div>
+
+    <!-- Status bar -->
+    <div id="str-bn-status-bar" style="background:#1a2535;border:1px solid #2a3f55;
+         border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:11px">
+      <div style="color:#aabbcc">Toggle ON to activate straddle engine</div>
+    </div>
+
+    <!-- Params -->
+    <div style="background:#1a2535;border:1px solid #2a3f55;border-radius:8px;
+         padding:10px 12px;margin-bottom:10px">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+           color:#aabbcc;margin-bottom:8px">Parameters</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px"
+           oninput="strBnMarkParamsDirty()" onchange="strBnMarkParamsDirty()">
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">TP (spot pts)</div>
+          <input id="str-bn-tp" type="number" value="8" min="3" max="20" step="0.5"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">SL (spot pts)</div>
+          <input id="str-bn-sl" type="number" value="4" min="1" max="10" step="0.5"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Vol threshold (×avg)</div>
+          <input id="str-bn-vol" type="number" value="1" min="0.5" max="5" step="0.5"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Lots (manual fallback)</div>
+          <input id="str-bn-lots" type="number" value="6" min="1" max="50" step="1"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Trend filter (index pts)</div>
+          <input id="str-bn-trend-pts" type="number" value="10" min="0" max="100" step="1"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">...vs open N min ago</div>
+          <input id="str-bn-trend-offset" type="number" value="2" min="1" max="30" step="1"
+            oninput="updateBnTrendExample()"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div id="str-bn-trend-example" style="grid-column:1/-1;font-size:10px;color:#79c0ff;margin-top:-4px"></div>
+        <div style="grid-column:1/-1;font-size:10px;color:#aabbcc;margin-top:-2px">
+          Only signals when spot has ALSO moved this many points vs N minutes ago. Set points to 0 to disable.
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Exit hard cutoff (min after signal)</div>
+          <input id="str-bn-exit-offset" type="number" value="4" min="2" max="30" step="1"
+            oninput="updateBnExitExample()"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div style="display:flex;align-items:flex-end;font-size:10px;color:#aabbcc;padding-bottom:6px">
+          Entry is always signal+1min. This sets how much longer to hold before force-closing.
+        </div>
+        <div id="str-bn-exit-example" style="grid-column:1/-1;font-size:10px;color:#79c0ff;margin-top:-4px"></div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Deploy % of balance</div>
+          <input id="str-bn-deploy" type="number" value="95" min="50" max="99" step="5"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div>
+          <div style="color:#aabbcc;margin-bottom:2px">Floor premium (₹/share)</div>
+          <input id="str-bn-floor" type="number" value="50" min="0" max="500" step="10"
+            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
+                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
+        </div>
+        <div style="grid-column:1/-1">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:#e0eaf5">
+            <input type="checkbox" id="str-bn-autolots" checked
+              style="width:16px;height:16px;accent-color:#00d478">
+            <span>Auto-calculate lots from balance</span>
+            <span style="color:#aabbcc;font-size:10px">(like SR system)</span>
+          </label>
+        </div>
+      </div>
+      <button onclick="strBnUpdateDefaults()" style="width:100%;margin-top:10px;padding:9px;
+        background:rgba(30,144,255,.12);border:1px solid rgba(30,144,255,.35);color:#79c0ff;
+        border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">
+        ↺ Update Defaults — use these values every day from now on
+      </button>
+      <div id="str-bn-defaults-status" style="font-size:10px;color:#aabbcc;margin-top:6px;text-align:center"></div>
+    </div>
+
+    <!-- Live position -->
+    <div id="str-bn-position" style="display:none;background:rgba(245,166,35,.08);
+         border:1px solid rgba(245,166,35,.3);border-radius:8px;
+         padding:10px 12px;margin-bottom:10px">
+      <div style="font-size:10px;font-weight:700;color:#f5a623;margin-bottom:6px">
+        ⚡ LIVE STRADDLE POSITION
+      </div>
+      <div id="str-bn-pos-detail" style="font-size:11px;color:#e0eaf5;line-height:1.8"></div>
+      <button onclick="strBnManualExit()" style="margin-top:8px;width:100%;
+        background:rgba(248,81,73,.15);border:1px solid rgba(248,81,73,.4);
+        color:#f85149;padding:7px;border-radius:6px;font-size:12px;
+        font-weight:600;cursor:pointer">⛔ Manual Exit Both Legs</button>
+    </div>
+
+    <!-- Today's trades -->
+    <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+         color:#aabbcc;margin-bottom:6px" id="str-bn-trades-header">TODAY'S TRADES</div>
+    <div id="str-bn-trades" style="margin-bottom:10px">
+      <div style="color:#aabbcc;font-size:11px;text-align:center;padding:16px">
+        No trades yet today
+      </div>
+    </div>
+
+    <!-- Log -->
+    <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+         color:#aabbcc;margin-bottom:4px">ENGINE LOG</div>
+    <div id="str-bn-log" style="background:#1a2535;border:1px solid #2a3f55;
+         border-radius:6px;padding:8px;font-size:10px;
+         font-family:monospace;color:#aabbcc;line-height:1.6">
+      Waiting for activation...
+    </div>
+
+  </div>
+  </div><!-- /#t-algo -->
 
 
   <!-- ┌─────────────────────────────────────────────┐
@@ -1052,309 +1368,7 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
   <!-- ═══════════════════════════════════════════════════ -->
   <!-- STRADDLE TAB                                        -->
   <!-- ═══════════════════════════════════════════════════ -->
-  <div class="tab" id="t-straddle">
-    <div style="color:#ffffff;font-size:16px;font-weight:bold;padding:12px">⚡ STRADDLE ENGINE</div>
-    <!-- Header -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <div>
-        <div style="font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#aabbcc">
-          Straddle Engine
-        </div>
-        <div style="font-size:11px;color:#aabbcc;margin-top:2px" id="str-subtitle">
-          Vol surge detector · buys CE+PE · manual each day, turns off BankNifty + SMA + SR
-        </div>
-      </div>
-      <!-- Master ON/OFF -->
-      <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer">
-        <input type="checkbox" id="str-master-toggle" onchange="strMasterToggle(this.checked)"
-          style="opacity:0;width:0;height:0">
-        <span id="str-toggle-track" style="position:absolute;top:0;left:0;right:0;bottom:0;
-          background:#0f1923;border:1px solid #2a3f55;border-radius:24px;transition:.3s">
-          <span style="position:absolute;height:18px;width:18px;left:3px;bottom:3px;
-            background:var(--dim);border-radius:50%;transition:.3s" id="str-toggle-knob"></span>
-        </span>
-      </label>
-    </div>
-
-    <!-- Status bar -->
-    <div id="str-status-bar" style="background:#1a2535;border:1px solid #2a3f55;
-         border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:11px">
-      <div style="color:#aabbcc">Toggle ON to activate straddle engine</div>
-    </div>
-
-    <!-- Params -->
-    <div style="background:#1a2535;border:1px solid #2a3f55;border-radius:8px;
-         padding:10px 12px;margin-bottom:10px">
-      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-           color:#aabbcc;margin-bottom:8px">Parameters</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px"
-           oninput="strMarkParamsDirty()" onchange="strMarkParamsDirty()">
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">TP (spot pts)</div>
-          <input id="str-tp" type="number" value="8" min="3" max="20" step="0.5"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">SL (spot pts)</div>
-          <input id="str-sl" type="number" value="4" min="1" max="10" step="0.5"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Vol threshold (×avg)</div>
-          <input id="str-vol" type="number" value="1" min="0.5" max="5" step="0.5"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Lots (manual fallback)</div>
-          <input id="str-lots" type="number" value="6" min="1" max="50" step="1"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Trend filter (index pts)</div>
-          <input id="str-trend-pts" type="number" value="10" min="0" max="100" step="1"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">...vs open N min ago</div>
-          <input id="str-trend-offset" type="number" value="2" min="1" max="30" step="1"
-            oninput="updateTrendExample()"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div id="str-trend-example" style="grid-column:1/-1;font-size:10px;color:#79c0ff;margin-top:-4px"></div>
-        <div style="grid-column:1/-1;font-size:10px;color:#aabbcc;margin-top:-2px">
-          Only signals when spot has ALSO moved this many points vs N minutes ago. Set points to 0 to disable.
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Exit hard cutoff (min after signal)</div>
-          <input id="str-exit-offset" type="number" value="4" min="2" max="30" step="1"
-            oninput="updateExitExample()"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div style="display:flex;align-items:flex-end;font-size:10px;color:#aabbcc;padding-bottom:6px">
-          Entry is always signal+1min. This sets how much longer to hold before force-closing.
-        </div>
-        <div id="str-exit-example" style="grid-column:1/-1;font-size:10px;color:#79c0ff;margin-top:-4px"></div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Deploy % of balance</div>
-          <input id="str-deploy" type="number" value="95" min="50" max="99" step="5"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Floor premium (₹/share)</div>
-          <input id="str-floor" type="number" value="50" min="0" max="500" step="10"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div style="grid-column:1/-1">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:#e0eaf5">
-            <input type="checkbox" id="str-autolots" checked
-              style="width:16px;height:16px;accent-color:#00d478">
-            <span>Auto-calculate lots from balance</span>
-            <span style="color:#aabbcc;font-size:10px">(like SR system)</span>
-          </label>
-        </div>
-      </div>
-      <button onclick="strUpdateDefaults()" style="width:100%;margin-top:10px;padding:9px;
-        background:rgba(30,144,255,.12);border:1px solid rgba(30,144,255,.35);color:#79c0ff;
-        border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">
-        ↺ Update Defaults — use these values every day from now on
-      </button>
-      <div id="str-defaults-status" style="font-size:10px;color:#aabbcc;margin-top:6px;text-align:center"></div>
-    </div>
-
-    <!-- Live position -->
-    <div id="str-position" style="display:none;background:rgba(245,166,35,.08);
-         border:1px solid rgba(245,166,35,.3);border-radius:8px;
-         padding:10px 12px;margin-bottom:10px">
-      <div style="font-size:10px;font-weight:700;color:#f5a623;margin-bottom:6px">
-        ⚡ LIVE STRADDLE POSITION
-      </div>
-      <div id="str-pos-detail" style="font-size:11px;color:#e0eaf5;line-height:1.8"></div>
-      <button onclick="strManualExit()" style="margin-top:8px;width:100%;
-        background:rgba(248,81,73,.15);border:1px solid rgba(248,81,73,.4);
-        color:#f85149;padding:7px;border-radius:6px;font-size:12px;
-        font-weight:600;cursor:pointer">⛔ Manual Exit Both Legs</button>
-    </div>
-
-    <!-- Today's trades -->
-    <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-         color:#aabbcc;margin-bottom:6px" id="str-trades-header">TODAY'S TRADES</div>
-    <div id="str-trades" style="margin-bottom:10px">
-      <div style="color:#aabbcc;font-size:11px;text-align:center;padding:16px">
-        No trades yet today
-      </div>
-    </div>
-
-    <!-- Log -->
-    <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-         color:#aabbcc;margin-bottom:4px">ENGINE LOG</div>
-    <div id="str-log" style="background:#1a2535;border:1px solid #2a3f55;
-         border-radius:6px;padding:8px;font-size:10px;
-         font-family:monospace;color:#aabbcc;line-height:1.6">
-      Waiting for activation...
-    </div>
-
-  </div><!-- /#t-straddle -->
-
-  <div class="tab" id="t-straddle-bn">
-    <div style="color:#ffffff;font-size:16px;font-weight:bold;padding:12px">⚡ BANKNIFTY STRADDLE ENGINE</div>
-    <!-- Header -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <div>
-        <div style="font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#aabbcc">
-          Straddle Engine — BankNifty
-        </div>
-        <div style="font-size:11px;color:#aabbcc;margin-top:2px" id="str-bn-subtitle">
-          Vol surge detector · buys CE+PE · lot 30, monthly expiry · manual each day, turns off NIFTY + SMA + SR
-        </div>
-      </div>
-      <!-- Master ON/OFF -->
-      <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer">
-        <input type="checkbox" id="str-bn-master-toggle" onchange="strBnMasterToggle(this.checked)"
-          style="opacity:0;width:0;height:0">
-        <span id="str-bn-toggle-track" style="position:absolute;top:0;left:0;right:0;bottom:0;
-          background:#0f1923;border:1px solid #2a3f55;border-radius:24px;transition:.3s">
-          <span style="position:absolute;height:18px;width:18px;left:3px;bottom:3px;
-            background:var(--dim);border-radius:50%;transition:.3s" id="str-bn-toggle-knob"></span>
-        </span>
-      </label>
-    </div>
-
-    <!-- Status bar -->
-    <div id="str-bn-status-bar" style="background:#1a2535;border:1px solid #2a3f55;
-         border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:11px">
-      <div style="color:#aabbcc">Toggle ON to activate straddle engine</div>
-    </div>
-
-    <!-- Params -->
-    <div style="background:#1a2535;border:1px solid #2a3f55;border-radius:8px;
-         padding:10px 12px;margin-bottom:10px">
-      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-           color:#aabbcc;margin-bottom:8px">Parameters</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px"
-           oninput="strBnMarkParamsDirty()" onchange="strBnMarkParamsDirty()">
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">TP (spot pts)</div>
-          <input id="str-bn-tp" type="number" value="8" min="3" max="20" step="0.5"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">SL (spot pts)</div>
-          <input id="str-bn-sl" type="number" value="4" min="1" max="10" step="0.5"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Vol threshold (×avg)</div>
-          <input id="str-bn-vol" type="number" value="1" min="0.5" max="5" step="0.5"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Lots (manual fallback)</div>
-          <input id="str-bn-lots" type="number" value="6" min="1" max="50" step="1"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Trend filter (index pts)</div>
-          <input id="str-bn-trend-pts" type="number" value="10" min="0" max="100" step="1"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">...vs open N min ago</div>
-          <input id="str-bn-trend-offset" type="number" value="2" min="1" max="30" step="1"
-            oninput="updateBnTrendExample()"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div id="str-bn-trend-example" style="grid-column:1/-1;font-size:10px;color:#79c0ff;margin-top:-4px"></div>
-        <div style="grid-column:1/-1;font-size:10px;color:#aabbcc;margin-top:-2px">
-          Only signals when spot has ALSO moved this many points vs N minutes ago. Set points to 0 to disable.
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Exit hard cutoff (min after signal)</div>
-          <input id="str-bn-exit-offset" type="number" value="4" min="2" max="30" step="1"
-            oninput="updateBnExitExample()"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div style="display:flex;align-items:flex-end;font-size:10px;color:#aabbcc;padding-bottom:6px">
-          Entry is always signal+1min. This sets how much longer to hold before force-closing.
-        </div>
-        <div id="str-bn-exit-example" style="grid-column:1/-1;font-size:10px;color:#79c0ff;margin-top:-4px"></div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Deploy % of balance</div>
-          <input id="str-bn-deploy" type="number" value="95" min="50" max="99" step="5"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div>
-          <div style="color:#aabbcc;margin-bottom:2px">Floor premium (₹/share)</div>
-          <input id="str-bn-floor" type="number" value="50" min="0" max="500" step="10"
-            style="width:100%;background:#0f1923;border:1px solid #2a3f55;
-                   color:#e0eaf5;padding:5px 8px;border-radius:5px;font-size:12px">
-        </div>
-        <div style="grid-column:1/-1">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:#e0eaf5">
-            <input type="checkbox" id="str-bn-autolots" checked
-              style="width:16px;height:16px;accent-color:#00d478">
-            <span>Auto-calculate lots from balance</span>
-            <span style="color:#aabbcc;font-size:10px">(like SR system)</span>
-          </label>
-        </div>
-      </div>
-      <button onclick="strBnUpdateDefaults()" style="width:100%;margin-top:10px;padding:9px;
-        background:rgba(30,144,255,.12);border:1px solid rgba(30,144,255,.35);color:#79c0ff;
-        border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">
-        ↺ Update Defaults — use these values every day from now on
-      </button>
-      <div id="str-bn-defaults-status" style="font-size:10px;color:#aabbcc;margin-top:6px;text-align:center"></div>
-    </div>
-
-    <!-- Live position -->
-    <div id="str-bn-position" style="display:none;background:rgba(245,166,35,.08);
-         border:1px solid rgba(245,166,35,.3);border-radius:8px;
-         padding:10px 12px;margin-bottom:10px">
-      <div style="font-size:10px;font-weight:700;color:#f5a623;margin-bottom:6px">
-        ⚡ LIVE STRADDLE POSITION
-      </div>
-      <div id="str-bn-pos-detail" style="font-size:11px;color:#e0eaf5;line-height:1.8"></div>
-      <button onclick="strBnManualExit()" style="margin-top:8px;width:100%;
-        background:rgba(248,81,73,.15);border:1px solid rgba(248,81,73,.4);
-        color:#f85149;padding:7px;border-radius:6px;font-size:12px;
-        font-weight:600;cursor:pointer">⛔ Manual Exit Both Legs</button>
-    </div>
-
-    <!-- Today's trades -->
-    <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-         color:#aabbcc;margin-bottom:6px" id="str-bn-trades-header">TODAY'S TRADES</div>
-    <div id="str-bn-trades" style="margin-bottom:10px">
-      <div style="color:#aabbcc;font-size:11px;text-align:center;padding:16px">
-        No trades yet today
-      </div>
-    </div>
-
-    <!-- Log -->
-    <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-         color:#aabbcc;margin-bottom:4px">ENGINE LOG</div>
-    <div id="str-bn-log" style="background:#1a2535;border:1px solid #2a3f55;
-         border-radius:6px;padding:8px;font-size:10px;
-         font-family:monospace;color:#aabbcc;line-height:1.6">
-      Waiting for activation...
-    </div>
-
-  </div><!-- /#t-straddle-bn -->
+  
 
   <div class="tab" id="t-sma">
     <div class="sma-sw">
@@ -1696,34 +1710,10 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
     Tools
   </button>
-<button class="nb" id="nav-auto1" onclick="go('auto1')">
+<button class="nb" id="nav-algo" onclick="algoOpen()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/><circle cx="19" cy="5" r="3" fill="currentColor" stroke="none"/></svg>
-    SR
+    Algos
   </button>
-<button class="nb" id="nav-straddle" onclick="
-  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
-  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on')});
-  document.getElementById('t-straddle').classList.add('on');
-  document.getElementById('nav-straddle').classList.add('on');
-  if (typeof strSyncFromEngine === 'function') strSyncFromEngine();
-">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
-  </svg>
-  Straddle NF
-</button>
-<button class="nb" id="nav-straddle-bn" onclick="
-  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
-  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on')});
-  document.getElementById('t-straddle-bn').classList.add('on');
-  document.getElementById('nav-straddle-bn').classList.add('on');
-  if (typeof strBnSyncFromEngine === 'function') strBnSyncFromEngine();
-">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
-  </svg>
-  Straddle BN
-</button>
 <button class="nb" id="nav-sma" onclick="smaOpen()">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
@@ -6988,6 +6978,46 @@ document.addEventListener('DOMContentLoaded', function () {
   try { smaApply(localStorage.getItem('sma_pane_v1')); } catch (_) {}
   smaDots();
   setInterval(smaDots, 2000);
+});
+
+/* ════════════════════════════════════════════════════
+   ALGOS TAB — SR + Straddle NF + Straddle BN in one tab
+   The three panes (ids, logic, engines) are unchanged; the switch only
+   decides which one is visible. Green dot = running / enabled.
+════════════════════════════════════════════════════ */
+let ALGO_PANE = 'sr';
+function algoApply(which) {
+  ALGO_PANE = (which === 'nf' || which === 'bn') ? which : 'sr';
+  ['sr', 'nf', 'bn'].forEach(function (k) {
+    q('algo-pane-' + k).style.display = k === ALGO_PANE ? '' : 'none';
+    q('algo-sw-' + k).classList.toggle('on', k === ALGO_PANE);
+  });
+}
+function algoShow(which) {
+  algoApply(which);
+  try { localStorage.setItem('algo_pane_v1', ALGO_PANE); } catch (_) {}
+  try {
+    if (ALGO_PANE === 'nf')      { if (typeof strSyncFromEngine   === 'function') strSyncFromEngine(); }
+    else if (ALGO_PANE === 'bn') { if (typeof strBnSyncFromEngine === 'function') strBnSyncFromEngine(); }
+  } catch (_) {}
+  algoDots();
+}
+function algoOpen() { go('algo'); algoShow(ALGO_PANE); }
+function algoDots() {
+  const on = {
+    sr: (typeof a1Slots !== 'undefined') && a1Slots.some(function (s) { return s.enabled; }),
+    nf: !!(document.getElementById('str-master-toggle') && document.getElementById('str-master-toggle').checked),
+    bn: !!(document.getElementById('str-bn-master-toggle') && document.getElementById('str-bn-master-toggle').checked)
+  };
+  ['sr', 'nf', 'bn'].forEach(function (k) {
+    const d = document.getElementById('algo-dot-' + k);
+    if (d) d.classList.toggle('on', on[k]);
+  });
+}
+document.addEventListener('DOMContentLoaded', function () {
+  try { algoApply(localStorage.getItem('algo_pane_v1')); } catch (_) {}
+  algoDots();
+  setInterval(algoDots, 2000);
 });
 
 </script>
