@@ -366,27 +366,36 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
 .tl-log-msg{color:var(--txt);line-height:1.4}
 
 /* ══════════════════════════════════════════════
-   LIVE TICKER STRIP (pinned under header)
+   LIVE TICKER — slim line pinned under header + Ticker tab
 ══════════════════════════════════════════════ */
-#tkr{flex-shrink:0;background:var(--s1);border-bottom:1px solid var(--bdr);padding:7px 16px 8px;cursor:pointer;-webkit-user-select:none;user-select:none}
-.tk-top{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--dim)}
+#tkr{flex-shrink:0;display:flex;align-items:center;gap:8px;background:var(--s1);border-bottom:1px solid var(--bdr);padding:6px 16px;cursor:pointer;-webkit-user-select:none;user-select:none;font-family:var(--mono)}
 .tk-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex-shrink:0}
 .tk-dot.on{background:var(--green);animation:tkp 1s infinite}
 @keyframes tkp{0%,100%{opacity:1}50%{opacity:.3}}
+.tk-lbl{font-size:9px;letter-spacing:.12em;color:var(--dim)}
+.tk-cpx{font-size:16px;font-weight:700;color:var(--txt);transition:color .35s;font-variant-numeric:tabular-nums}
+.tk-cchg{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
 .tk-st{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--dim)}
 .tk-up{color:var(--green)}.tk-dn{color:var(--red)}.tk-w{color:var(--amber)}
-.tk-mid{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:3px}
-.tk-px,.tk-cpx{font-family:var(--mono);font-weight:700;color:var(--txt);transition:color .35s;font-variant-numeric:tabular-nums}
-.tk-px{font-size:22px;line-height:1.15}
-.tk-chg,.tk-cchg{font-family:var(--mono);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
-#tk-sp{width:110px;height:34px;flex-shrink:0;color:var(--dim)}
-.tk-bot{display:flex;gap:10px;margin-top:4px;font-family:var(--mono);font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden}
-.tk-bot b{color:var(--txt);font-weight:500}
-#tk-c{display:none;align-items:center;gap:8px;font-family:var(--mono)}
-.tk-lbl{font-size:9px;letter-spacing:.12em;color:var(--dim)}
-.tk-cpx{font-size:16px}
-#tkr.cmp .tk-full{display:none}
-#tkr.cmp #tk-c{display:flex}
+.tkt-card{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:14px}
+.tkt-top{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim)}
+.tk-px{font-family:var(--mono);font-size:36px;font-weight:700;line-height:1.1;color:var(--txt);transition:color .35s;font-variant-numeric:tabular-nums;margin-top:8px}
+.tk-chg{font-family:var(--mono);font-size:14px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+#tk-sp{display:block;width:100%;height:120px;margin-top:12px;color:var(--dim)}
+.tkt-rng{position:relative;height:6px;border-radius:3px;background:var(--s3);margin-top:14px}
+.tkt-mk{position:absolute;top:-3px;left:0;width:3px;height:12px;border-radius:2px;background:var(--blue);display:none}
+.tkt-lh{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--dim);margin-top:6px}
+.tkt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tkt-box{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:10px 12px}
+.tkt-box .l{font-size:10px;color:var(--dim)}
+.tkt-box .v{font-family:var(--mono);font-size:15px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+
+/* SMA tab: NIFTY / BANKNIFTY switch */
+.sma-sw{display:flex;gap:6px;margin-bottom:12px}
+.sma-sw button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:9px 0;color:var(--dim);font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;cursor:pointer}
+.sma-sw button.on{color:var(--blue);border-color:var(--blue)}
+.sma-dot{width:6px;height:6px;border-radius:50%;background:var(--bdr)}
+.sma-dot.on{background:var(--green)}
 </style>
 </head>
 <body>
@@ -397,7 +406,7 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
   <div>
     <div class="h-title">◈ NIFTY TRADER</div>
     <div style="font-size:9px;color:var(--dim);letter-spacing:.06em;margin-top:2px;display:flex;align-items:center;gap:8px">
-      <span>v8.3 · 16-Dec-2026</span>
+      <span>v8.4 · 16-Dec-2026</span>
       <span id="hard-refresh-btn" onclick="hardRefreshApp()"
         title="Hard refresh — reload latest version from GitHub. Keeps your token and settings."
         style="cursor:pointer;color:var(--blue);font-size:13px;line-height:1;padding:2px 3px;
@@ -411,30 +420,11 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
   </div>
 </div>
 
-<!-- ══ LIVE TICKER STRIP — NIFTY 50 (tap to expand / collapse) ══ -->
-<div id="tkr" role="button" aria-label="Nifty 50 live ticker. Tap to expand or collapse." onclick="tkrToggle()">
-  <div class="tk-full">
-    <div class="tk-top"><span class="tk-dot" id="tk-dot"></span><span>NIFTY 50</span><span class="tk-st" id="tk-st">…</span></div>
-    <div class="tk-mid">
-      <div>
-        <div class="tk-px" id="tk-px">—</div>
-        <div class="tk-chg" id="tk-chg">&nbsp;</div>
-      </div>
-      <svg id="tk-sp" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
-        <line id="tk-pv" x1="0" x2="100" y1="16" y2="16" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" style="display:none"/>
-        <polyline id="tk-pl" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" points=""/>
-      </svg>
-    </div>
-    <div class="tk-bot">
-      <span>PREV <b id="tk-prev">—</b></span><span>L <b id="tk-lo">—</b></span><span>H <b id="tk-hi">—</b></span>
-      <span id="tk-tm" style="margin-left:auto"></span>
-    </div>
-  </div>
-  <div id="tk-c">
-    <span class="tk-dot" id="tk-cdot"></span><span class="tk-lbl">NIFTY 50</span>
-    <span class="tk-cpx" id="tk-cpx">—</span><span class="tk-cchg" id="tk-cchg"></span>
-    <span class="tk-st" id="tk-cst"></span>
-  </div>
+<!-- ══ LIVE TICKER — slim line pinned under header (tap opens the Ticker tab) ══ -->
+<div id="tkr" role="button" aria-label="Nifty 50 live price. Tap to open the Ticker tab." onclick="go('ticker')">
+  <span class="tk-dot" id="tk-cdot"></span><span class="tk-lbl">NIFTY 50</span>
+  <span class="tk-cpx" id="tk-cpx">—</span><span class="tk-cchg" id="tk-cchg"></span>
+  <span class="tk-st" id="tk-cst"></span>
 </div>
 
 <!-- ══ CONTENT ═════════════════════════════════════ -->
@@ -1367,6 +1357,11 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
   </div><!-- /#t-straddle-bn -->
 
   <div class="tab" id="t-sma">
+    <div class="sma-sw">
+      <button id="sma-sw-nf" class="on" onclick="smaShow('nf')" title="NIFTY SMA engine"><span class="sma-dot" id="sma-dot-nf"></span>NIFTY</button>
+      <button id="sma-sw-bn" onclick="smaShow('bn')" title="BANKNIFTY SMA engine"><span class="sma-dot" id="sma-dot-bn"></span>BANKNIFTY</button>
+    </div>
+    <div id="sma-pane-nf">
     <div style="color:#ffffff;font-size:16px;font-weight:bold;padding:12px">📈 SMA CROSSOVER ENGINE — NIFTY</div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <div>
@@ -1511,9 +1506,9 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
       Waiting for activation...
     </div>
 
-  </div><!-- /#t-sma -->
+  </div><!-- /#sma-pane-nf -->
 
-  <div class="tab" id="t-sma-bn">
+  <div id="sma-pane-bn" style="display:none">
     <div style="color:#ffffff;font-size:16px;font-weight:bold;padding:12px">📈 SMA CROSSOVER ENGINE — BANKNIFTY</div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <div>
@@ -1658,7 +1653,35 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
       Waiting for activation...
     </div>
 
-  </div><!-- /#t-sma-bn -->
+  </div><!-- /#sma-pane-bn -->
+  </div><!-- /#t-sma -->
+
+  <!-- ┌─────────────────────────────────────────────┐
+       │  TICKER TAB — Nifty 50 live                 │
+       └─────────────────────────────────────────────┘ -->
+  <div class="tab" id="t-ticker">
+    <div class="sec">Nifty 50 · live ticker</div>
+    <div class="tkt-card">
+      <div class="tkt-top"><span class="tk-dot" id="tk-dot"></span><span>NIFTY 50</span><span class="tk-st" id="tk-st">…</span></div>
+      <div class="tk-px" id="tk-px">—</div>
+      <div class="tk-chg" id="tk-chg">&nbsp;</div>
+      <svg id="tk-sp" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+        <line id="tk-pv" x1="0" x2="100" y1="16" y2="16" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" style="display:none"/>
+        <polyline id="tk-pl" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" points=""/>
+      </svg>
+      <div class="tkt-rng"><div class="tkt-mk" id="tk-mk"></div></div>
+      <div class="tkt-lh"><span>DAY LOW</span><span>DAY HIGH</span></div>
+    </div>
+    <div class="tkt-grid">
+      <div class="tkt-box"><div class="l">Previous close</div><div class="v" id="tk-prev">—</div></div>
+      <div class="tkt-box"><div class="l">Last update</div><div class="v" id="tk-tm">—</div></div>
+      <div class="tkt-box"><div class="l">Day low</div><div class="v" id="tk-lo">—</div></div>
+      <div class="tkt-box"><div class="l">Day high</div><div class="v" id="tk-hi">—</div></div>
+    </div>
+    <div class="info" style="margin-top:12px">
+      Refreshes about every 2 s between 09:00 and 15:35 IST, Mon–Fri, while the app is open. Needs an Upstox login (Setup tab). Dashed line on the chart = previous close.
+    </div>
+  </div><!-- /#t-ticker -->
 
 
 </div><!-- /#content -->
@@ -1701,29 +1724,17 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
   </svg>
   Straddle BN
 </button>
-<button class="nb" id="nav-sma" onclick="
-  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
-  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on')});
-  document.getElementById('t-sma').classList.add('on');
-  document.getElementById('nav-sma').classList.add('on');
-  if (typeof smSyncFromEngine === 'function') smSyncFromEngine();
-">
+<button class="nb" id="nav-sma" onclick="smaOpen()">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
   </svg>
-  SMA NIFTY
+  SMA
 </button>
-<button class="nb" id="nav-sma-bn" onclick="
-  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
-  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on')});
-  document.getElementById('t-sma-bn').classList.add('on');
-  document.getElementById('nav-sma-bn').classList.add('on');
-  if (typeof smBnSyncFromEngine === 'function') smBnSyncFromEngine();
-">
+<button class="nb" id="nav-ticker" onclick="go('ticker')">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
+    <path d="M3 12h4l3-8 4 16 3-8h4"/>
   </svg>
-  SMA BN
+  Ticker
 </button>
 <button class="nb" id="nav-auto" onclick="go('auto')" style="display:none">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
@@ -6764,7 +6775,7 @@ const TKR = {
   px: null, prev: null, noCp: false, lo: null, hi: null, day: [],   // day = [{m:'HH:MM', c:close}] one point per minute
   date: '', seeded: '', seedTry: 0,
   lastOk: 0, firstOk: 0, lastChange: 0, lastFeed: 0,
-  fails: 0, auth: null, busy: false, timer: null, ft: null, cmp: false
+  fails: 0, auth: null, busy: false, timer: null, ft: null
 };
 const tkEl = id => document.getElementById(id);
 const tkrF = n => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -6830,6 +6841,12 @@ function tkrPaint(dir) {
     tkEl('tk-hi').textContent   = TKR.hi !== null ? tkrF(TKR.hi) : '—';
     tkEl('tk-tm').textContent   = TKR.lastOk
       ? new Date(TKR.lastOk + 19800000).toISOString().slice(11, 19) + ' IST' : '';
+    // where price sits between day low and day high
+    const mk = tkEl('tk-mk');
+    if (has && TKR.lo !== null && TKR.hi !== null && TKR.hi > TKR.lo) {
+      const f = Math.max(0, Math.min(1, (TKR.px - TKR.lo) / (TKR.hi - TKR.lo)));
+      mk.style.left = 'calc(' + (f * 100).toFixed(1) + '% - 1.5px)'; mk.style.display = 'block';
+    } else mk.style.display = 'none';
     // sparkline: one point per minute today, dashed line = previous close
     const closes = TKR.day.map(x => x.c), sp = tkEl('tk-sp'), pl = tkEl('tk-pl'), pv = tkEl('tk-pv');
     sp.style.color = col === 'tk-dn' ? 'var(--red)' : col === 'tk-up' ? 'var(--green)' : 'var(--dim)';
@@ -6928,15 +6945,7 @@ async function tkrLoop() {
 }
 function tkrKick() { TKR.auth = null; TKR.fails = 0; tkrSchedule(0); }
 
-function tkrToggle() {
-  TKR.cmp = !TKR.cmp;
-  tkEl('tkr').classList.toggle('cmp', TKR.cmp);
-  try { localStorage.setItem('tkr_cmp_v1', TKR.cmp ? '1' : '0'); } catch (_) {}
-}
-
 function tkrInit() {
-  try { TKR.cmp = localStorage.getItem('tkr_cmp_v1') === '1'; } catch (_) {}
-  tkEl('tkr').classList.toggle('cmp', TKR.cmp);
   TKR.date = tkrDate();
   tkrPaint(0);
   setInterval(() => tkrPaint(0), 1000);   // keeps clock + LIVE/STALE status honest between ticks
@@ -6944,6 +6953,42 @@ function tkrInit() {
   tkrSchedule(300);
 }
 document.addEventListener('DOMContentLoaded', tkrInit);
+
+/* ════════════════════════════════════════════════════
+   SMA TAB — one tab, NIFTY / BANKNIFTY switch
+   Both panes (and their engines, ids and logic) are unchanged;
+   the switch only decides which pane is visible.
+   Green dot = that engine is switched on.
+════════════════════════════════════════════════════ */
+let SMA_PANE = 'nf';
+function smaApply(which) {
+  SMA_PANE = which === 'bn' ? 'bn' : 'nf';
+  q('sma-pane-nf').style.display = SMA_PANE === 'nf' ? '' : 'none';
+  q('sma-pane-bn').style.display = SMA_PANE === 'bn' ? '' : 'none';
+  q('sma-sw-nf').classList.toggle('on', SMA_PANE === 'nf');
+  q('sma-sw-bn').classList.toggle('on', SMA_PANE === 'bn');
+}
+function smaShow(which) {
+  smaApply(which);
+  try { localStorage.setItem('sma_pane_v1', SMA_PANE); } catch (_) {}
+  try {
+    if (SMA_PANE === 'bn') { if (typeof smBnSyncFromEngine === 'function') smBnSyncFromEngine(); }
+    else                   { if (typeof smSyncFromEngine   === 'function') smSyncFromEngine(); }
+  } catch (_) {}
+  smaDots();
+}
+function smaOpen() { go('sma'); smaShow(SMA_PANE); }
+function smaDots() {
+  [['nf', 'sm-master-toggle'], ['bn', 'sm-bn-master-toggle']].forEach(function (x) {
+    const cb = document.getElementById(x[1]), d = document.getElementById('sma-dot-' + x[0]);
+    if (d) d.classList.toggle('on', !!(cb && cb.checked));
+  });
+}
+document.addEventListener('DOMContentLoaded', function () {
+  try { smaApply(localStorage.getItem('sma_pane_v1')); } catch (_) {}
+  smaDots();
+  setInterval(smaDots, 2000);
+});
 
 </script>
 <!-- ══ SLOT EDITOR MODAL ══════════════════════════════ -->
