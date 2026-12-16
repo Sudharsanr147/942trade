@@ -364,6 +364,29 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
 .tl-log-row.w{border-left-color:var(--amber)}.tl-log-row.i{border-left-color:var(--blue)}
 .tl-log-t{font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap;min-width:54px;flex-shrink:0}
 .tl-log-msg{color:var(--txt);line-height:1.4}
+
+/* ══════════════════════════════════════════════
+   LIVE TICKER STRIP (pinned under header)
+══════════════════════════════════════════════ */
+#tkr{flex-shrink:0;background:var(--s1);border-bottom:1px solid var(--bdr);padding:7px 16px 8px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.tk-top{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--dim)}
+.tk-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex-shrink:0}
+.tk-dot.on{background:var(--green);animation:tkp 1s infinite}
+@keyframes tkp{0%,100%{opacity:1}50%{opacity:.3}}
+.tk-st{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--dim)}
+.tk-up{color:var(--green)}.tk-dn{color:var(--red)}.tk-w{color:var(--amber)}
+.tk-mid{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:3px}
+.tk-px,.tk-cpx{font-family:var(--mono);font-weight:700;color:var(--txt);transition:color .35s;font-variant-numeric:tabular-nums}
+.tk-px{font-size:22px;line-height:1.15}
+.tk-chg,.tk-cchg{font-family:var(--mono);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+#tk-sp{width:110px;height:34px;flex-shrink:0;color:var(--dim)}
+.tk-bot{display:flex;gap:10px;margin-top:4px;font-family:var(--mono);font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden}
+.tk-bot b{color:var(--txt);font-weight:500}
+#tk-c{display:none;align-items:center;gap:8px;font-family:var(--mono)}
+.tk-lbl{font-size:9px;letter-spacing:.12em;color:var(--dim)}
+.tk-cpx{font-size:16px}
+#tkr.cmp .tk-full{display:none}
+#tkr.cmp #tk-c{display:flex}
 </style>
 </head>
 <body>
@@ -374,7 +397,7 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
   <div>
     <div class="h-title">◈ NIFTY TRADER</div>
     <div style="font-size:9px;color:var(--dim);letter-spacing:.06em;margin-top:2px;display:flex;align-items:center;gap:8px">
-      <span>v8.2 · 24-Jul-2026</span>
+      <span>v8.3 · 16-Dec-2026</span>
       <span id="hard-refresh-btn" onclick="hardRefreshApp()"
         title="Hard refresh — reload latest version from GitHub. Keeps your token and settings."
         style="cursor:pointer;color:var(--blue);font-size:13px;line-height:1;padding:2px 3px;
@@ -385,6 +408,32 @@ hr { border:none; border-top:1px solid var(--bdr); margin:16px 0; }
     <span id="wl-ind" style="font-size:13px;display:none" title="Screen wake lock active">🔆</span>
     <span class="c-txt" id="ctxt">Disconnected</span>
     <div class="c-dot" id="cdot"></div>
+  </div>
+</div>
+
+<!-- ══ LIVE TICKER STRIP — NIFTY 50 (tap to expand / collapse) ══ -->
+<div id="tkr" role="button" aria-label="Nifty 50 live ticker. Tap to expand or collapse." onclick="tkrToggle()">
+  <div class="tk-full">
+    <div class="tk-top"><span class="tk-dot" id="tk-dot"></span><span>NIFTY 50</span><span class="tk-st" id="tk-st">…</span></div>
+    <div class="tk-mid">
+      <div>
+        <div class="tk-px" id="tk-px">—</div>
+        <div class="tk-chg" id="tk-chg">&nbsp;</div>
+      </div>
+      <svg id="tk-sp" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+        <line id="tk-pv" x1="0" x2="100" y1="16" y2="16" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" style="display:none"/>
+        <polyline id="tk-pl" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" points=""/>
+      </svg>
+    </div>
+    <div class="tk-bot">
+      <span>PREV <b id="tk-prev">—</b></span><span>L <b id="tk-lo">—</b></span><span>H <b id="tk-hi">—</b></span>
+      <span id="tk-tm" style="margin-left:auto"></span>
+    </div>
+  </div>
+  <div id="tk-c">
+    <span class="tk-dot" id="tk-cdot"></span><span class="tk-lbl">NIFTY 50</span>
+    <span class="tk-cpx" id="tk-cpx">—</span><span class="tk-cchg" id="tk-cchg"></span>
+    <span class="tk-st" id="tk-cst"></span>
   </div>
 </div>
 
@@ -1925,7 +1974,9 @@ async function getNiftySpot() {
   const d = await upstox('/v2/market-quote/ltp?instrument_key=NSE_INDEX%7CNifty%2050');
   const ltp = Object.values(d?.data || {})[0]?.last_price;
   if (!ltp) throw new Error('NIFTY spot price unavailable');
-  return parseFloat(ltp);
+  const spot = parseFloat(ltp);
+  try { tkrFeed(spot); } catch(_) {}   // ticker strip reuses this price (no extra API call)
+  return spot;
 }
 
 async function getOptLTP(instrKey) {
@@ -2651,6 +2702,7 @@ function setStatus(s) {
 function setConn(ok) {
   q('cdot').className   = 'c-dot ' + (ok ? 'live' : '');
   q('ctxt').textContent = ok ? 'Connected' : 'Disconnected';
+  if (ok) { try { tkrKick(); } catch(_) {} }   // ticker strip: retry now that a token exists
 }
 
 function showConfirm(v) { q('area-confirm').style.display = v ? 'block' : 'none'; }
@@ -6697,6 +6749,201 @@ function initBtModule() {
   // Sync any days computed by VM while app was closed
   setTimeout(btSyncFromVM, 3000);
 }
+
+/* ════════════════════════════════════════════════════
+   LIVE TICKER STRIP — NIFTY 50 (pinned under header)
+   • Own poll: Upstox v3 LTP (last_price + cp = prev close), direct like the backtest module
+   • Reuses prices from getNiftySpot() when the app is already polling → no extra API calls
+   • Upstox quote limit is 2000 calls / 30 min per user (shared with engine + monitors):
+     keep TKR_POLL_MS >= 2000
+   • Polls only 09:00–15:35 IST Mon–Fri, only while the app is visible
+════════════════════════════════════════════════════ */
+const TKR_POLL_MS = 2000;
+const TKR = {
+  key: 'NSE_INDEX|Nifty 50',
+  px: null, prev: null, noCp: false, lo: null, hi: null, day: [],   // day = [{m:'HH:MM', c:close}] one point per minute
+  date: '', seeded: '', seedTry: 0,
+  lastOk: 0, firstOk: 0, lastChange: 0, lastFeed: 0,
+  fails: 0, auth: null, busy: false, timer: null, ft: null, cmp: false
+};
+const tkEl = id => document.getElementById(id);
+const tkrF = n => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function tkrIST()  { return new Date(Date.now() + 19800000); }
+function tkrDate() { return tkrIST().toISOString().slice(0, 10); }
+function tkrMinute() { const t = tkrIST(); return String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'); }
+function tkrOpen() {
+  const t = tkrIST(), d = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();
+  return d > 0 && d < 6 && m >= 540 && m <= 935;   // 09:00 – 15:35 IST, Mon–Fri
+}
+
+function tkrApply(p) {
+  const old = TKR.px, now = Date.now();
+  TKR.px = p; TKR.lastOk = now;
+  if (!TKR.firstOk) TKR.firstOk = now;
+  if (old !== null && p !== old) TKR.lastChange = now;
+  if (tkrOpen()) {
+    if (TKR.lo === null || p < TKR.lo) TKR.lo = p;
+    if (TKR.hi === null || p > TKR.hi) TKR.hi = p;
+    const m = tkrMinute(), last = TKR.day[TKR.day.length - 1];
+    if (last && last.m === m) last.c = p;
+    else { TKR.day.push({ m: m, c: p }); if (TKR.day.length > 400) TKR.day.shift(); }
+  }
+  tkrPaint(old === null ? 0 : Math.sign(p - old));
+}
+
+// Called from getNiftySpot() whenever the app fetched a fresh spot itself
+function tkrFeed(p) {
+  if (!isFinite(p) || p <= 0) return;
+  TKR.lastFeed = Date.now();
+  TKR.fails = 0; TKR.auth = true;
+  tkrApply(p);
+}
+
+function tkrPaint(dir) {
+  try {
+    if (!tkEl('tkr')) return;
+    const now = Date.now(), open = tkrOpen(), has = TKR.px !== null;
+    // status
+    let st = 'LIVE', cls = 'tk-up', on = true;
+    if (!ST.accessToken)                     { st = 'NO TOKEN'; cls = 'tk-w';  on = false; }
+    else if (TKR.auth === false)             { st = 'LOGIN';    cls = 'tk-dn'; on = false; }
+    else if (!has)                           { st = TKR.fails ? 'RETRY' : '…'; cls = ''; on = false; }
+    else if (!open)                          { st = 'CLOSED';   cls = '';      on = false; }
+    else if (now - TKR.lastOk > 8000)        { st = 'STALE';    cls = 'tk-w';  on = false; }
+    else if (now - (TKR.lastChange || TKR.firstOk) > 120000) { st = 'NO TICKS'; cls = 'tk-w'; on = false; }
+    // numbers
+    const chg = (has && TKR.prev) ? TKR.px - TKR.prev : null;
+    const sg  = chg === null ? '' : (chg >= 0 ? '+' : '−');
+    const pct = chg === null ? '' : Math.abs(chg / TKR.prev * 100).toFixed(2);
+    const col = chg === null ? '' : (chg >= 0 ? 'tk-up' : 'tk-dn');
+    const px  = has ? tkrF(TKR.px) : '—';
+    tkEl('tk-px').textContent  = px;
+    tkEl('tk-cpx').textContent = px;
+    tkEl('tk-chg').textContent  = chg === null ? ' ' : sg + tkrF(Math.abs(chg)) + ' (' + pct + '%)';
+    tkEl('tk-cchg').textContent = chg === null ? '' : sg + pct + '%';
+    tkEl('tk-chg').className  = 'tk-chg '  + col;
+    tkEl('tk-cchg').className = 'tk-cchg ' + col;
+    ['tk-st', 'tk-cst'].forEach(id => { const e = tkEl(id); e.textContent = st; e.className = 'tk-st ' + cls; });
+    ['tk-dot', 'tk-cdot'].forEach(id => { tkEl(id).className = 'tk-dot' + (on ? ' on' : ''); });
+    tkEl('tk-prev').textContent = TKR.prev ? tkrF(TKR.prev) : '—';
+    tkEl('tk-lo').textContent   = TKR.lo !== null ? tkrF(TKR.lo) : '—';
+    tkEl('tk-hi').textContent   = TKR.hi !== null ? tkrF(TKR.hi) : '—';
+    tkEl('tk-tm').textContent   = TKR.lastOk
+      ? new Date(TKR.lastOk + 19800000).toISOString().slice(11, 19) + ' IST' : '';
+    // sparkline: one point per minute today, dashed line = previous close
+    const closes = TKR.day.map(x => x.c), sp = tkEl('tk-sp'), pl = tkEl('tk-pl'), pv = tkEl('tk-pv');
+    sp.style.color = col === 'tk-dn' ? 'var(--red)' : col === 'tk-up' ? 'var(--green)' : 'var(--dim)';
+    if (closes.length >= 2) {
+      let mn = Math.min.apply(null, closes), mx = Math.max.apply(null, closes);
+      if (TKR.prev) { mn = Math.min(mn, TKR.prev); mx = Math.max(mx, TKR.prev); }
+      const rng = (mx - mn) || 1, n = closes.length;
+      const y = v => (31 - (v - mn) / rng * 30).toFixed(1);
+      pl.setAttribute('points', closes.map((v, i) => (i / (n - 1) * 100).toFixed(1) + ',' + y(v)).join(' '));
+      if (TKR.prev) { pv.setAttribute('y1', y(TKR.prev)); pv.setAttribute('y2', y(TKR.prev)); pv.style.display = ''; }
+      else pv.style.display = 'none';
+    } else { pl.setAttribute('points', ''); pv.style.display = 'none'; }
+    // flash the price on a tick
+    if (dir) {
+      ['tk-px', 'tk-cpx'].forEach(id => { tkEl(id).style.color = dir > 0 ? 'var(--green)' : 'var(--red)'; });
+      clearTimeout(TKR.ft);
+      TKR.ft = setTimeout(() => { ['tk-px', 'tk-cpx'].forEach(id => { tkEl(id).style.color = ''; }); }, 350);
+    }
+  } catch (_) {}
+}
+
+// Today's 1-min candles → sparkline shape + true day low/high (1 call per day)
+async function tkrSeed() {
+  const day = TKR.date;
+  TKR.seedTry = Date.now();
+  try {
+    const r = await fetch('https://api.upstox.com/v2/historical-candle/intraday/' + encodeURIComponent(TKR.key) + '/1minute', {
+      headers: { 'Authorization': 'Bearer ' + ST.accessToken, 'Accept': 'application/json', 'Api-Version': '2.0' }
+    });
+    const j = await r.json().catch(() => ({}));
+    const raw = (j && j.data && j.data.candles) || [];
+    if (!r.ok || !raw.length || TKR.date !== day) return;
+    const byMin = new Map();
+    let lo = null, hi = null;
+    raw.slice().reverse().forEach(c => {   // candles arrive newest-first
+      const t = new Date(new Date(c[0]).getTime() + 19800000);
+      const m = String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0');
+      byMin.set(m, +c[4]);
+      lo = lo === null ? +c[3] : Math.min(lo, +c[3]);
+      hi = hi === null ? +c[2] : Math.max(hi, +c[2]);
+    });
+    TKR.day.forEach(x => byMin.set(x.m, x.c));   // live ticks win over the seed
+    TKR.day = Array.from(byMin.keys()).sort().map(m => ({ m: m, c: byMin.get(m) })).slice(-400);
+    if (lo !== null) TKR.lo = TKR.lo === null ? lo : Math.min(TKR.lo, lo);
+    if (hi !== null) TKR.hi = TKR.hi === null ? hi : Math.max(TKR.hi, hi);
+    TKR.seeded = day;
+    tkrPaint(0);
+  } catch (_) {}
+}
+
+async function tkrPoll() {
+  if (TKR.busy || document.hidden) return;
+  const d = tkrDate();
+  if (TKR.date !== d) {   // new trading day: reset
+    TKR.date = d; TKR.prev = null; TKR.noCp = false; TKR.lo = null; TKR.hi = null; TKR.day = [];
+    TKR.seeded = ''; TKR.lastChange = 0; TKR.firstOk = 0;
+  }
+  if (!ST.accessToken) { tkrPaint(0); return; }
+  const wd = tkrIST().getUTCDay();
+  if (TKR.seeded !== d && wd > 0 && wd < 6 && tkrIST().getUTCHours() >= 9 && Date.now() - TKR.seedTry > 300000) tkrSeed();
+  const needPrev = TKR.prev === null && !TKR.noCp;
+  // the app is already polling Nifty itself (monitor etc.) → just wait, unless prev close is still unknown
+  if (!needPrev && Date.now() - TKR.lastFeed < 1500) return;
+  // market closed and we already have a recent value → nothing to fetch
+  if (!tkrOpen() && TKR.px !== null && !needPrev && Date.now() - TKR.lastOk < 600000) { tkrPaint(0); return; }
+  TKR.busy = true;
+  try {
+    const r = await fetch('https://api.upstox.com/v3/market-quote/ltp?instrument_key=' + encodeURIComponent(TKR.key), {
+      headers: { 'Authorization': 'Bearer ' + ST.accessToken, 'Accept': 'application/json' }
+    });
+    if (r.status === 401) { TKR.auth = false; throw new Error('token expired'); }
+    if (r.status === 429) { TKR.fails = 4; throw new Error('rate limited'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j && j.errors && j.errors[0] && j.errors[0].message) || 'HTTP ' + r.status);
+    const row = Object.values((j && j.data) || {})[0] || {};
+    const p = parseFloat(row.last_price), cp = parseFloat(row.cp);
+    if (cp > 0) TKR.prev = cp; else TKR.noCp = true;   // no prev close in reply → stop asking for it
+    if (!(p > 0)) throw new Error('no price');
+    TKR.fails = 0; TKR.auth = true;
+    tkrApply(p);
+  } catch (e) {
+    TKR.fails++;
+    tkrPaint(0);
+  } finally {
+    TKR.busy = false;
+  }
+}
+
+function tkrSchedule(ms) { clearTimeout(TKR.timer); TKR.timer = setTimeout(tkrLoop, ms); }
+async function tkrLoop() {
+  await tkrPoll();
+  let ms = tkrOpen() ? TKR_POLL_MS : 30000;
+  if (TKR.fails) ms = Math.min(30000, ms * Math.pow(2, Math.min(TKR.fails, 4)));   // back off on errors
+  if (TKR.auth === false) ms = 60000;
+  tkrSchedule(ms);
+}
+function tkrKick() { TKR.auth = null; TKR.fails = 0; tkrSchedule(0); }
+
+function tkrToggle() {
+  TKR.cmp = !TKR.cmp;
+  tkEl('tkr').classList.toggle('cmp', TKR.cmp);
+  try { localStorage.setItem('tkr_cmp_v1', TKR.cmp ? '1' : '0'); } catch (_) {}
+}
+
+function tkrInit() {
+  try { TKR.cmp = localStorage.getItem('tkr_cmp_v1') === '1'; } catch (_) {}
+  tkEl('tkr').classList.toggle('cmp', TKR.cmp);
+  TKR.date = tkrDate();
+  tkrPaint(0);
+  setInterval(() => tkrPaint(0), 1000);   // keeps clock + LIVE/STALE status honest between ticks
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tkrKick(); });
+  tkrSchedule(300);
+}
+document.addEventListener('DOMContentLoaded', tkrInit);
 
 </script>
 <!-- ══ SLOT EDITOR MODAL ══════════════════════════════ -->
